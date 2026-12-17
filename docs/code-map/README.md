@@ -1,5 +1,9 @@
 # Add-on 代码地图
 
+## 2026-12-17 联动发布更新说明
+
+基线 `b4a5aca` 加本轮修改。[candidate.finalize](../../release/candidate.py) 通过主事务授权并核对正式摘要后，从该事务绑定的记录工具读取对应版本 customer-log，交给 [version.set_version](../../release/version.py) 校验标题和正文并写入 CHANGELOG。缺稿或版本不符时中止，沿主程序事务恢复，不单独推送。旧格式独立恢复没有主稿时仅写明同步版本。已发布标签不回写。[版本测试](../../tests/test_release_flow.py) 和主程序模拟完整发布覆盖该调用，不涉及运行数据或 HAOS 控制。
+
 ## 2026-11-18 反代额外来源选项
 
 局部基线 `09b9be5`，实现 `3aaeb71`，仅新增 `ha_bridge/config.yaml` 的空 `additional_public_origins` 列表、schema 和中英翻译，不改镜像/版本/挂载/权限。`APP_ADDON_OPTIONS_FILE=/data/options.json` 告知匹配主镜像的 `container_entrypoint.initialize_addon_options` 在降权前只读取该项；其余 options 不进入环境，显式环境值优先。主程序 Settings 的额外来源与 HTTP/runtime/Go2RTC 来源判断共用，默认空列表不影响内网直连。配置保存后由应用重启生效，不新增业务存档或后台任务。

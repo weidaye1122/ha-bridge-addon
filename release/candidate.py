@@ -141,7 +141,12 @@ def finalize(version):
         raise ValueError('Formal Add-on channels do not match the verified candidate')
     app, revision = version.rsplit('-', 1)
     if git('rev-parse', 'HEAD') == state['source']:
-        command(sys.executable, 'release/version.py', 'set', app, revision)
+        summary = command(sys.executable, owner['notesTool'], 'customer-log',
+                          '--slug', 'HA-Bridge', '--version', app, capture=True,
+                          env=dict(os.environ, LOCAL_PROJECT_RECORDS_DIR=str(full.parents[1])))
+        if not summary:
+            raise ValueError('Missing reviewed main release summary')
+        command(sys.executable, 'release/version.py', 'set', app, revision, '--summary', summary)
         command(sys.executable, 'release/version.py', 'check', app, revision)
         changed = set(git('diff', '--name-only').splitlines())
         if changed - {'ha_bridge/config.yaml', 'ha_bridge/CHANGELOG.md'}:

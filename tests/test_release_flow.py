@@ -29,11 +29,18 @@ class ReleaseVersionTests(unittest.TestCase):
             module.CONFIG_PATH = config
             module.CHANGELOG_PATH = changelog
 
-            self.assertEqual(module.set_version("0.4.3", 1), "0.4.3-1")
+            summary = "HA Bridge v0.4.3 更新日志\n\n【新增】\n- 支持调光。"
+            with self.assertRaises(SystemExit):
+                module.set_version("0.4.3", 1, summary.replace("0.4.3", "0.4.2"))
+            self.assertEqual(module.read_current_version(), "0.4.2-1")
+            self.assertEqual(module.set_version("0.4.3", 1, summary), "0.4.3-1")
             self.assertEqual(module.read_current_version(), "0.4.3-1")
             updated_changelog = changelog.read_text(encoding="utf-8")
             self.assertIn("## 0.4.3-1", updated_changelog)
-            self.assertIn("- 修复了一些已知内容。", updated_changelog)
+            self.assertIn("- 支持调光。", updated_changelog)
+            self.assertIn("- 旧版本。", updated_changelog)
+            with self.assertRaises(SystemExit):
+                module.set_version("0.4.3", 1, summary + "改变")
             self.assertNotIn("HA Bridge 主程序升级至", updated_changelog)
             module.check_version("0.4.3", 1)
 
